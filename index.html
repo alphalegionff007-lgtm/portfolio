@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio Effects</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #121110; color: #fbf9f5; font-family: "Geist", system-ui, sans-serif; display: grid; place-items: center; padding: 40px 20px; }
+    main { width: min(760px, 100%); }
+    p.eye { font: 500 12px "Geist Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #a8a39b; margin: 0 0 14px; }
+    h1 { font-size: clamp(44px, 8vw, 84px); letter-spacing: -0.06em; line-height: .9; margin: 0 0 18px; }
+    .lead { color: #a8a39b; font-size: 18px; line-height: 1.6; margin: 0 0 32px; max-width: 560px; }
+    a.row { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 20px; border: 1px solid rgba(251,249,245,.1); border-radius: 18px; background: #1a1917; color: inherit; text-decoration: none; margin-bottom: 10px; transition: border-color .2s, transform .3s; }
+    a.row:hover { border-color: #ff3b2f; transform: translateY(-2px); }
+    .row span:first-child { font-size: 26px; }
+    .row b { display: block; font-size: 19px; letter-spacing: -0.02em; font-weight: 600; }
+    .row small { color: #a8a39b; font-size: 14px; }
+    .row i { font-style: normal; color: #ff3b2f; font-size: 20px; }
+    footer { margin-top: 26px; color: #6d6861; font-size: 13px; }
+    footer a { color: #a8a39b; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eye">Open source · MIT</p>
+    <h1>Portfolio effects.</h1>
+    <p class="lead">Three effects from my portfolio, each one a single HTML file. Open a demo, then read or copy its code.</p>
+    <a class="row" href="01-id-card/"><span>🪪</span><span><b>Hanging ID card</b><small>Drops in, bounces, drag and throw it</small></span><i>→</i></a>
+    <a class="row" href="02-hero-reveal/"><span>🕷️</span><span><b>Hero mask reveal</b><small>Hover the photo to see the hero underneath</small></span><i>→</i></a>
+    <a class="row" href="03-lets-collab/"><span>🫧</span><span><b>Let’s collab 3D button</b><small>Liquid goo that grabs your cursor (desktop)</small></span><i>→</i></a>
+    <footer>Goo button: Venom Button by exteestudio (MIT) · Live example: <a href="https://jaman-mahi-portfolio.vercel.app" target="_blank" rel="noopener">jaman-mahi-portfolio.vercel.app</a></footer>
+  </main>
+</body>
+</html>
