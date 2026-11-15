@@ -49,6 +49,7 @@ Make the hero photo with an AI image editor (Gemini works best) using your norma
 ### 03 · Let's collab
 - `CONFIG.label`: text on the button. `CONFIG.link`: where a click goes (WhatsApp, email, a section).
 - `--collab-y` in the CSS: how high it floats.
+- `CONFIG.speedTest`: off in the demo so you always see the 3D. **Turn it on for your real site**: slow graphics chips then get the light CSS pill, so the page never lags.
 
 **How it works:** the 3D goo is a WebGL2 raymarching shader running in a transparent `<iframe>`. The iframe ignores the mouse, so the page forwards pointer moves with `postMessage`, and a real `<a>` link sits exactly over the 3D pill. It loads last, tests the graphics chip first (if a goo frame takes over 10 ms it falls back to a plain CSS pill), and phones always get the CSS pill so nothing lags.
 
