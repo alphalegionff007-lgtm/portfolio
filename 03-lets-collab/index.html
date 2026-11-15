@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Let's Collab Goo Button</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #121110;
+      --collab-y: clamp(70px, 12vh, 120px); /* how high the pill sits above the bottom of the screen */
+      --venom-w: 680px; --venom-h: 560px;   /* size of the 3D frame (bigger than the pill so the goo has room) */
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 200vh; background: var(--bg); color: #fbf9f5; font-family: "Geist", system-ui, sans-serif; }
+    .demo { max-width: 720px; margin: 0 auto; padding: 18vh 24px; }
+    .demo h1 { font-size: clamp(40px, 7vw, 76px); letter-spacing: -0.06em; line-height: .9; margin: 0 0 20px; }
+    .demo p { color: #a8a39b; font-size: 18px; line-height: 1.6; }
+
+    /* The 3D goo runs inside this transparent frame. It ignores the mouse; the page forwards it instead. */
+    .venom-frame {
+      position: fixed; left: 50%; z-index: 70; width: min(var(--venom-w), 100vw); height: var(--venom-h);
+      bottom: calc(var(--collab-y) - var(--venom-h) / 2); transform: translateX(-50%);
+      border: 0; background: transparent; pointer-events: none; opacity: 0; transition: opacity .8s;
+      /* soft edges, so the frame never shows as a box */
+      -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+              mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+    }
+    html.goo-ready .venom-frame { opacity: 1; }
+
+    /* The real link. First it's a light CSS pill (instant, works everywhere).
+       When the 3D goo is ready it turns invisible and sits exactly over the 3D pill. */
+    .venom-hit {
+      position: fixed; z-index: 71; left: 50%; bottom: var(--collab-y); transform: translate(-50%, 50%);
+      display: grid; place-items: center; height: 60px; padding: 0 30px; border-radius: 999px; text-decoration: none;
+      color: #e9e9ea; font-weight: 700; font-size: 19px; letter-spacing: -0.03em; white-space: nowrap;
+      background: radial-gradient(60% 50% at 50% 110%, rgba(255,255,255,.16), transparent 70%), linear-gradient(180deg, #3a3a3a 0%, #111 24%, #000 58%, #0b0b0b 82%, #262626 100%);
+      box-shadow: inset 0 1.5px 1px rgba(255,255,255,.45), inset 0 -1.5px 1px rgba(255,255,255,.18), inset 0 0 0 1.5px #000, 0 0 0 1px rgba(251,249,245,.16), 0 16px 30px -10px rgba(0,0,0,.8);
+      transition: transform .4s;
+    }
+    .venom-hit:hover { transform: translate(-50%, 50%) translateY(-3px) scale(1.03); }
+    html.goo-ready .venom-hit { bottom: auto; transform: none; padding: 0; color: transparent; background: transparent; box-shadow: none; }
+    /* while the goo holds the cursor, its 3D hand replaces the mouse pointer */
+    html.venom-engaged, html.venom-engaged * { cursor: none !important; }
+    /* phones: the goo is too heavy, keep the simple pill */
+    @media (hover: none), (pointer: coarse) { .venom-frame { display: none; } }
+  </style>
+</head>
+<body>
+  <main class="demo">
+    <h1>Bring your cursor to the button.</h1>
+    <p>The liquid reaches out and grabs it. Pull away and it stretches and snaps back. Scroll: the button stays at the bottom the whole time.</p>
+    <p id="status" style="font-family: monospace; font-size: 13px; color: #6d6861"></p>
+  </main>
+
+  <iframe class="venom-frame" id="venomFrame" title="Let's collab button" aria-hidden="true" tabindex="-1"></iframe>
+  <a class="venom-hit" id="venomHit">let’s collab</a>
+
+  <script>
+  /* ===== Change here ===== */
+  const CONFIG = {
+    label: "let’s collab",                 // text on the pill
+    link: "https://wa.me/8801744855337",   // where a click goes (WhatsApp, email, #contact, a form...)
+    speedTest: !location.search.includes("force"), // skip the 3D on slow graphics chips so the page never lags (add ?force to the URL to always show it)
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const frame = $("#venomFrame"), hit = $("#venomHit"), status = $("#status");
+  hit.textContent = CONFIG.label;
+  hit.href = CONFIG.link;
+  if (/^https?:/.test(CONFIG.link)) { hit.target = "_blank"; hit.rel = "noopener"; }
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let geo = null, ready = false, rect = null;
+
+  // Time a few real goo frames. Smooth needs ~16 ms per frame for everything; the goo gets 10 ms at most.
+  function gpuFastEnough() {
+    try {
+      const w = frame.contentWindow, v = w.VenomButton, cv = w.document.getElementById("stage");
+      const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const sync = () => { probe.drawImage(cv, 0, 0, 1, 1); probe.getImageData(0, 0, 1, 1); }; // waits for the GPU
+      v._debug.paused = true; sync();
+      const t = [];
+      for (let i = 0; i < 5; i++) { const s = performance.now(); v._debug.advance(1 / 240); sync(); t.push(performance.now() - s); }
+      v._debug.paused = false;
+      t.sort((a, b) => a - b);
+      status.textContent = `goo frame: ${t[2].toFixed(1)} ms`;
+      return t[2] < 10;
+    } catch { return false; }
+  }
+
+  // put the invisible link exactly over the 3D pill
+  const measure = () => { rect = frame.getBoundingClientRect(); };
+  const place = () => {
+    if (!geo || !ready) return;
+    measure();
+    Object.assign(hit.style, { left: `${rect.left + geo.cx - geo.hw}px`, top: `${rect.top + geo.cy - geo.hh}px`, width: `${geo.hw * 2}px`, height: `${geo.hh * 2}px` });
+  };
+  // forward the mouse to the frame (it can't see the mouse itself)
+  const send = (t, e) => {
+    if (!ready || !rect) return;
+    frame.contentWindow.postMessage({ venom: "ptr", t, x: e ? e.clientX - rect.left : 0, y: e ? e.clientY - rect.top : 0, pt: e ? e.pointerType : "mouse" }, "*");
+  };
+  addEventListener("pointermove", (e) => send("move", e), { passive: true });
+  addEventListener("pointerdown", (e) => send("down", e), { passive: true });
+  addEventListener("pointerup", (e) => send("up", e), { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => send("leave"));
+  addEventListener("blur", () => send("leave"));
+  addEventListener("resize", () => { measure(); send("layout"); place(); });
+
+  // messages from the frame: "ready", "layout" (where the pill is), "engaged" (goo is holding the cursor)
+  addEventListener("message", (m) => {
+    if (m.source !== frame.contentWindow || !m.data) return;
+    const d = m.data;
+    if (d.venom === "layout") { geo = d; place(); }
+    if (d.venom === "ready") setTimeout(() => {
+      if (CONFIG.speedTest && !gpuFastEnough()) { frame.remove(); status.textContent += " · too slow, using the simple pill"; return; }
+      ready = true; measure(); document.documentElement.classList.add("goo-ready"); place();
+    }, 400);
+    if (d.venom === "engaged") document.documentElement.classList.toggle("venom-engaged", !!d.on);
+  });
+
+  // load the heavy 3D last, only on computers, once the page is idle
+  if (finePointer && !reduceMotion) {
+    const go = () => { frame.src = `venom.html?label=${encodeURIComponent(CONFIG.label)}`; };
+    setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 3000 }) : go()), 800);
+  } else {
+    frame.remove();
+    status.textContent = "Phone or reduced motion: showing the simple pill.";
+  }
+  </script>
+</body>
+</html>
