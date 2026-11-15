@@ -12,10 +12,12 @@
       --venom-w: 680px; --venom-h: 560px;   /* size of the 3D frame (bigger than the pill so the goo has room) */
     }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 200vh; background: var(--bg); color: #fbf9f5; font-family: "Geist", system-ui, sans-serif; }
+    /* light background so the black 3D button stands out (change to your site's colours) */
+    body { margin: 0; min-height: 200vh; color: #141312; font-family: "Geist", system-ui, sans-serif;
+      background: radial-gradient(120% 70% at 50% 100%, #d9d5ce 0%, transparent 60%), linear-gradient(180deg, #fbfaf7 0%, #efece6 100%) fixed; }
     .demo { max-width: 720px; margin: 0 auto; padding: 18vh 24px; }
     .demo h1 { font-size: clamp(40px, 7vw, 76px); letter-spacing: -0.06em; line-height: .9; margin: 0 0 20px; }
-    .demo p { color: #a8a39b; font-size: 18px; line-height: 1.6; }
+    .demo p { color: #57524b; font-size: 18px; line-height: 1.6; }
 
     /* The 3D goo runs inside this transparent frame. It ignores the mouse; the page forwards it instead. */
     .venom-frame {
@@ -50,7 +52,7 @@
   <main class="demo">
     <h1>Bring your cursor to the button.</h1>
     <p>The liquid reaches out and grabs it. Pull away and it stretches and snaps back. Scroll: the button stays at the bottom the whole time.</p>
-    <p id="status" style="font-family: monospace; font-size: 13px; color: #6d6861"></p>
+    <p id="status" style="font-family: monospace; font-size: 13px; color: #8a847b"></p>
   </main>
 
   <iframe class="venom-frame" id="venomFrame" title="Let's collab button" aria-hidden="true" tabindex="-1"></iframe>
@@ -61,7 +63,9 @@
   const CONFIG = {
     label: "let’s collab",                 // text on the pill
     link: "https://wa.me/8801744855337",   // where a click goes (WhatsApp, email, #contact, a form...)
-    speedTest: !location.search.includes("force"), // skip the 3D on slow graphics chips so the page never lags (add ?force to the URL to always show it)
+    // On a real site, turn this on: slow graphics chips then get the light CSS pill instead, so the page never lags.
+    // It's off in this demo so you always see the 3D on a computer.
+    speedTest: false,
   };
 
   const $ = (s) => document.querySelector(s);
